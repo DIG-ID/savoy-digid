@@ -87,3 +87,19 @@ function digid_limit_recaptcha_to_forms() {
 	wp_dequeue_script( 'google-recaptcha' );
 }
 add_action( 'wp_enqueue_scripts', 'digid_limit_recaptcha_to_forms', 21 );
+
+
+/**
+ * Disable WordPress emoji script on the front end.
+ * Removes the wpEmojiSettingsSupports sessionStorage entry flagged by Cookiebot;
+ * modern browsers render emoji natively.
+ */
+function digid_disable_emojis() {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'embed_head', 'print_emoji_detection_script' );
+	remove_action( 'enqueue_embed_scripts', 'wp_enqueue_emoji_styles' );
+	add_filter( 'emoji_svg_url', '__return_false' );
+}
+add_action( 'init', 'digid_disable_emojis' );
