@@ -65,3 +65,24 @@ return $fields;
  * Remove Order Notes - WooCommerce Checkout
  */
 add_filter( 'woocommerce_enable_order_notes_field', '__return_false', 9999 );
+
+
+/**
+ * Contact Form 7 reCAPTCHA v3: load only on pages that contain a form.
+ * CF7 enqueues it on every page (wp_enqueue_scripts, priority 20).
+ */
+function digid_limit_recaptcha_to_forms() {
+	if ( is_singular() ) {
+		$post = get_post();
+		if ( $post && (
+			has_shortcode( $post->post_content, 'contact-form-7' ) ||
+			has_block( 'contact-form-7/contact-form-selector', $post )
+		) ) {
+			return;
+		}
+	}
+
+	wp_dequeue_script( 'wpcf7-recaptcha' );
+	wp_dequeue_script( 'google-recaptcha' );
+}
+add_action( 'wp_enqueue_scripts', 'digid_limit_recaptcha_to_forms', 21 );
